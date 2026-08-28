@@ -1,0 +1,970 @@
+/* =====================================================
+TRAVEL EXPLORER - FINAL STYLE
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #f5f7fa;
+    color: #222;
+}
+
+
+/* =====================================================
+HEADER
+===================================================== */
+
+header {
+    background: #111827;
+    padding: 18px 8%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav h2 {
+    color: white;
+    font-size: 24px;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #60a5fa;
+}
+
+
+/* =====================================================
+HERO
+===================================================== */
+
+.hero {
+    height: 500px;
+
+    background-image:
+        linear-gradient(
+            rgba(0, 0, 0, 0.5),
+            rgba(0, 0, 0, 0.5)
+        ),
+        url("https://images.unsplash.com/photo-1500534623283-312aade485b7");
+
+    background-size: cover;
+    background-position: center;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    color: white;
+}
+
+.hero-content {
+    max-width: 800px;
+}
+
+.hero h1 {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 20px;
+    margin-bottom: 25px;
+}
+
+.btn {
+    display: inline-block;
+
+    background: #2563eb;
+    color: white;
+
+    padding: 13px 25px;
+
+    border-radius: 8px;
+
+    text-decoration: none;
+    font-weight: bold;
+
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+USER STATUS
+===================================================== */
+
+.user-status {
+    text-align: center;
+
+    padding: 15px;
+
+    background: #dbeafe;
+    color: #1e3a8a;
+
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.user-status button {
+    margin-left: 10px;
+
+    background: #dc2626;
+    color: white;
+}
+
+.user-status button:hover {
+    background: #b91c1c;
+}
+
+
+/* =====================================================
+SECTIONS
+===================================================== */
+
+section {
+    padding: 60px 8%;
+}
+
+.section-title {
+    text-align: center;
+
+    margin-bottom: 35px;
+
+    font-size: 32px;
+    color: #111827;
+}
+
+
+/* =====================================================
+DESTINATION CARDS
+===================================================== */
+
+.cards {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 25px;
+}
+
+.card {
+    background: white;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.12);
+
+    transition:
+        transform 0.3s,
+        box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.18);
+}
+
+.card img {
+    width: 100%;
+    height: 220px;
+
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 20px;
+}
+
+.card-content h3 {
+    margin-bottom: 10px;
+    font-size: 22px;
+}
+
+.card-content p {
+    line-height: 1.6;
+    margin-bottom: 15px;
+    color: #555;
+}
+
+
+/* =====================================================
+CATEGORY
+===================================================== */
+
+.category {
+    display: inline-block;
+
+    background: #dbeafe;
+    color: #1d4ed8;
+
+    padding: 6px 12px;
+
+    border-radius: 20px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    margin-bottom: 10px;
+}
+
+
+/* =====================================================
+SEARCH AREA
+===================================================== */
+
+.search-area {
+    display: flex;
+
+    gap: 15px;
+
+    max-width: 850px;
+
+    margin: 0 auto 35px;
+}
+
+.search-area input,
+.search-area select {
+    padding: 14px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+    outline: none;
+
+    background: white;
+
+    transition: 0.3s;
+}
+
+.search-area input {
+    flex: 1;
+}
+
+.search-area input:focus,
+.search-area select:focus {
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+/* =====================================================
+BLOG CONTAINER
+===================================================== */
+
+.blog-container {
+    max-width: 1000px;
+
+    margin: auto;
+}
+
+
+/* =====================================================
+BLOG CARD
+===================================================== */
+
+.blog {
+    background: white;
+
+    display: flex;
+
+    margin-bottom: 25px;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.10);
+
+    transition:
+        transform 0.3s,
+        box-shadow 0.3s;
+}
+
+.blog:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.16);
+}
+
+.blog img {
+    width: 300px;
+
+    min-height: 250px;
+
+    object-fit: cover;
+}
+
+.blog-content {
+    padding: 25px;
+
+    flex: 1;
+}
+
+.blog-content h3 {
+    margin: 5px 0 15px;
+
+    font-size: 25px;
+
+    color: #111827;
+}
+
+.blog-content p {
+    line-height: 1.6;
+
+    margin-bottom: 15px;
+
+    color: #555;
+}
+
+.author {
+    font-size: 14px;
+
+    color: #666;
+}
+
+
+/* =====================================================
+ALL BUTTONS
+===================================================== */
+
+button {
+    border: none;
+
+    padding: 10px 15px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    background: #e5e7eb;
+
+    font-size: 14px;
+
+    margin-right: 7px;
+
+    margin-top: 5px;
+
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #d1d5db;
+
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+
+/* =====================================================
+LIKE BUTTON
+===================================================== */
+
+.blog-content button:first-of-type {
+    background: #fee2e2;
+
+    color: #b91c1c;
+
+    font-weight: bold;
+}
+
+.blog-content button:first-of-type:hover {
+    background: #fecaca;
+}
+
+
+/* =====================================================
+READ MORE BUTTON
+===================================================== */
+
+.blog-content button:nth-of-type(2) {
+    background: #dbeafe;
+
+    color: #1d4ed8;
+
+    font-weight: bold;
+}
+
+.blog-content button:nth-of-type(2):hover {
+    background: #bfdbfe;
+}
+
+
+/* =====================================================
+EDIT BUTTON
+===================================================== */
+
+.edit-btn {
+    background: #fef3c7 !important;
+
+    color: #92400e !important;
+
+    font-weight: bold;
+}
+
+.edit-btn:hover {
+    background: #fde68a !important;
+}
+
+
+/* =====================================================
+DELETE BUTTON
+===================================================== */
+
+.delete-btn {
+    background: #fee2e2 !important;
+
+    color: #b91c1c !important;
+
+    font-weight: bold;
+}
+
+.delete-btn:hover {
+    background: #fecaca !important;
+}
+
+
+/* =====================================================
+ADD BLOG
+===================================================== */
+
+.add-blog {
+    background: white;
+}
+
+#blogForm {
+    max-width: 700px;
+
+    margin: auto;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 15px;
+}
+
+#blogForm input,
+#blogForm select,
+#blogForm textarea {
+    padding: 14px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+    outline: none;
+
+    transition: 0.3s;
+}
+
+#blogForm input:focus,
+#blogForm select:focus,
+#blogForm textarea:focus {
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+#blogForm textarea {
+    resize: vertical;
+}
+
+.submit-btn {
+    background: #2563eb;
+
+    color: white;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    padding: 13px;
+}
+
+.submit-btn:hover {
+    background: #1d4ed8;
+}
+
+
+/* =====================================================
+LOGIN SECTION
+===================================================== */
+
+.login-section {
+    background: #eef2ff;
+}
+
+.auth-container {
+    max-width: 850px;
+
+    margin: auto;
+
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 25px;
+}
+
+.auth-box {
+    background: white;
+
+    padding: 30px;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.12);
+
+    transition: 0.3s;
+}
+
+.auth-box:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.15);
+}
+
+.auth-box h2 {
+    text-align: center;
+
+    margin-bottom: 20px;
+
+    color: #111827;
+}
+
+.auth-box form {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 15px;
+}
+
+.auth-box input {
+    padding: 13px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+    outline: none;
+}
+
+.auth-box input:focus {
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.auth-box button {
+    background: #2563eb;
+
+    color: white;
+
+    padding: 12px;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    margin: 0;
+}
+
+.auth-box button:hover {
+    background: #1d4ed8;
+}
+
+
+/* =====================================================
+BLOG DETAILS
+===================================================== */
+
+#blogDetails {
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =====================================================
+ABOUT
+===================================================== */
+
+.about {
+    text-align: center;
+
+    background: #f5f7fa;
+}
+
+.about h2 {
+    margin-bottom: 10px;
+}
+
+.about p {
+    max-width: 700px;
+
+    margin: 15px auto;
+
+    line-height: 1.7;
+
+    color: #555;
+}
+
+
+/* =====================================================
+FOOTER
+===================================================== */
+
+footer {
+    background: #111827;
+
+    color: white;
+
+    text-align: center;
+
+    padding: 20px;
+}
+
+
+/* =====================================================
+MOBILE RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+
+    header {
+        padding: 15px 5%;
+    }
+
+    nav {
+        flex-direction: column;
+
+        gap: 15px;
+    }
+
+    nav ul {
+        gap: 12px;
+
+        flex-wrap: wrap;
+
+        justify-content: center;
+    }
+
+    nav h2 {
+        font-size: 21px;
+    }
+
+    .hero {
+        height: 450px;
+
+        padding: 20px;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero p {
+        font-size: 17px;
+    }
+
+    section {
+        padding: 45px 5%;
+    }
+
+    .section-title {
+        font-size: 28px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .blog {
+        flex-direction: column;
+    }
+
+    .blog img {
+        width: 100%;
+
+        height: 230px;
+
+        min-height: 0;
+    }
+
+    .blog-content {
+        padding: 20px;
+    }
+
+    .blog-content h3 {
+        font-size: 22px;
+    }
+
+    .search-area {
+        flex-direction: column;
+    }
+
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .user-status {
+        font-size: 15px;
+    }
+
+}
+
+
+/* =====================================================
+SMALL MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+
+    nav ul {
+        gap: 8px;
+    }
+
+    nav a {
+        font-size: 14px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .blog-content button {
+        width: 100%;
+
+        margin-right: 0;
+    }
+
+}
+/* =====================================================
+FINAL UI POLISH
+   ===================================================== */
+
+/* BLOG BUTTONS */
+
+.blog-content button {
+    margin-top: 10px;
+    margin-right: 8px;
+    padding: 10px 16px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+
+/* LIKE BUTTON */
+
+.blog-content button:first-of-type {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.blog-content button:first-of-type:hover {
+    background: #fecaca;
+}
+
+
+/* READ MORE */
+
+.blog-content button:nth-of-type(2) {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.blog-content button:nth-of-type(2):hover {
+    background: #bfdbfe;
+}
+
+
+/* EDIT BUTTON */
+
+.edit-btn {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+}
+
+.edit-btn:hover {
+    background: #fde68a !important;
+}
+
+
+/* DELETE BUTTON */
+
+.delete-btn {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+}
+
+.delete-btn:hover {
+    background: #fecaca !important;
+}
+
+
+/* BLOG CARD HOVER */
+
+.blog {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.blog:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+
+/* DESTINATION CARD HOVER */
+
+.card {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+
+/* HERO BUTTON */
+
+.btn {
+    transition: 0.2s;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+
+/* SEARCH AREA */
+
+.search-area input:focus,
+.search-area select:focus,
+#blogForm input:focus,
+#blogForm select:focus,
+#blogForm textarea:focus,
+.auth-box input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
+
+
+/* BLOG IMAGE */
+
+.blog img {
+    transition: transform 0.3s ease;
+}
+
+.blog:hover img {
+    transform: scale(1.03);
+}
+
+
+/* AUTHOR */
+
+.author {
+    margin-top: 5px;
+}
+
+
+/* CATEGORY */
+
+.category {
+    font-weight: bold;
+}
+
+
+/* MOBILE BUTTONS */
+
+@media (max-width: 768px) {
+
+    .blog-content button {
+        margin-top: 8px;
+    }
+
+}
