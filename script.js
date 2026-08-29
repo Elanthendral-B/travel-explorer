@@ -4,8 +4,7 @@
 
 console.log("SCRIPT.JS WORKING");
 
-const API_URL = https://travel-explorer-51t7.onrender.com;
-
+const API_URL = "https://travel-explorer-51t7.onrender.com";
 
 // =====================================================
 // PAGE LOAD
