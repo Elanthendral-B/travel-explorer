@@ -4,7 +4,7 @@ const cors = require("cors");
 const crypto = require("crypto");
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 
 // =====================================================
@@ -1477,10 +1477,11 @@ app.use((err, req, res, next) => {
 
 app.listen(
     PORT,
+    "0.0.0.0",
     () => {
 
         console.log(
-            `Server running at http://localhost:${PORT}`
+            `Server running on port ${PORT}`
         );
 
     }
