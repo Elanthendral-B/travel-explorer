@@ -4,7 +4,7 @@
 
 console.log("SCRIPT.JS WORKING");
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = https://travel-explorer-51t7.onrender.com;
 
 
 // =====================================================
