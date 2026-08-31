@@ -4,7 +4,8 @@
 
 console.log("SCRIPT.JS WORKING");
 
-const API_URL = "https://travel-explorer-51t7.onrender.com";
+// ✅ FIXED API URL
+const API_URL = "https://travel-explorer-51t7.onrender.com/api";
 
 // =====================================================
 // PAGE LOAD
@@ -18,7 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     checkUserStatus();
 
-
     // REGISTER FORM
     const registerForm =
         document.getElementById("registerForm");
@@ -30,7 +30,6 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-
     // LOGIN FORM
     const loginForm =
         document.getElementById("loginForm");
@@ -41,7 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
             loginUser
         );
     }
-
 
     // BLOG FORM
     const blogForm =
@@ -69,55 +67,42 @@ async function loadBlogs() {
 
     if (!container) {
 
-        console.error(
-            "blog-container not found"
-        );
+        console.error("blog-container not found");
 
         return;
     }
 
-
     container.innerHTML =
         "<p>Loading blogs...</p>";
-
 
     try {
 
         const response =
             await fetch(`${API_URL}/blogs`);
 
-
         if (!response.ok) {
 
             throw new Error(
                 `Server returned ${response.status}`
             );
-
         }
-
 
         const blogs =
             await response.json();
-
 
         console.log(
             "Blogs from MySQL:",
             blogs
         );
 
-
         container.innerHTML = "";
 
-
-        // =================================================
         // CURRENT LOGGED-IN USER
-        // =================================================
 
         let currentUser = null;
 
         const userData =
             localStorage.getItem("travelUser");
-
 
         if (userData) {
 
@@ -134,10 +119,7 @@ async function loadBlogs() {
 
         }
 
-
-        // =================================================
         // NO BLOGS
-        // =================================================
 
         if (
             !blogs ||
@@ -156,26 +138,19 @@ async function loadBlogs() {
             return;
         }
 
-
-        // =================================================
         // DISPLAY BLOGS
-        // =================================================
 
         blogs.forEach(blog => {
 
             const article =
                 document.createElement("article");
 
-
-            article.className =
-                "blog";
-
+            article.className = "blog";
 
             article.setAttribute(
                 "data-blog-id",
                 blog.id
             );
-
 
             article.setAttribute(
                 "data-category",
@@ -183,13 +158,9 @@ async function loadBlogs() {
                     .toLowerCase()
             );
 
-
-            // =================================================
             // CHECK BLOG OWNER
-            // =================================================
 
             let isOwner = false;
-
 
             if (
                 currentUser &&
@@ -203,13 +174,9 @@ async function loadBlogs() {
 
             }
 
-
-            // =================================================
             // OWNER BUTTONS
-            // =================================================
 
             let ownerButtons = "";
-
 
             if (isOwner) {
 
@@ -229,7 +196,6 @@ async function loadBlogs() {
                             ✏️ Edit
                         </button>
 
-
                         <button
                             class="delete-btn"
                             onclick="deleteBlog(${blog.id})"
@@ -243,10 +209,7 @@ async function loadBlogs() {
 
             }
 
-
-            // =================================================
             // BLOG HTML
-            // =================================================
 
             article.innerHTML = `
 
@@ -263,100 +226,70 @@ async function loadBlogs() {
                     "
                 >
 
-
                 <div class="blog-content">
 
-
                     <span class="category">
-
                         ${escapeHTML(
                             blog.category ||
                             "Travel"
                         )}
-
                     </span>
 
-
                     <h3>
-
                         ${escapeHTML(
                             blog.title
                         )}
-
                     </h3>
 
-
                     <p>
-
                         ${escapeHTML(
                             blog.description ||
                             ""
                         )}
-
                     </p>
 
-
                     <p class="author">
-
                         ✍️ By
-
                         ${escapeHTML(
                             blog.author ||
                             "Admin"
                         )}
-
                     </p>
-
 
                     <!-- LIKE -->
 
                     <button
                         onclick="likeBlog(this, ${blog.id})"
                     >
-
                         ❤️ Like
-
                         <span>
-
                             ${blog.likes || 0}
-
                         </span>
-
                     </button>
-
 
                     <!-- READ MORE -->
 
                     <button
                         onclick="readMore(${blog.id})"
                     >
-
                         📖 Read More
-
                     </button>
-
 
                     <!-- OWNER BUTTONS -->
 
                     ${ownerButtons}
 
-
                 </div>
 
             `;
 
-
-            container.appendChild(
-                article
-            );
+            container.appendChild(article);
 
         });
-
 
         console.log(
             "Blogs displayed successfully!"
         );
-
 
     } catch (error) {
 
@@ -364,7 +297,6 @@ async function loadBlogs() {
             "Blog loading error:",
             error
         );
-
 
         container.innerHTML = `
 
@@ -398,12 +330,10 @@ async function addBlog(event) {
 
     event.preventDefault();
 
-
     const token =
         localStorage.getItem(
             "travelToken"
         );
-
 
     if (!token) {
 
@@ -414,12 +344,10 @@ async function addBlog(event) {
         return;
     }
 
-
     const userData =
         localStorage.getItem(
             "travelUser"
         );
-
 
     if (!userData) {
 
@@ -430,9 +358,7 @@ async function addBlog(event) {
         return;
     }
 
-
     let user;
-
 
     try {
 
@@ -448,13 +374,11 @@ async function addBlog(event) {
         return;
     }
 
-
     const title =
         document
             .getElementById("blogTitle")
             .value
             .trim();
-
 
     const image =
         document
@@ -462,19 +386,16 @@ async function addBlog(event) {
             .value
             .trim();
 
-
     const category =
         document
             .getElementById("blogCategory")
             .value;
-
 
     const description =
         document
             .getElementById("blogDescription")
             .value
             .trim();
-
 
     if (
         !title ||
@@ -490,7 +411,6 @@ async function addBlog(event) {
         return;
     }
 
-
     const blogData = {
 
         title: title,
@@ -502,7 +422,6 @@ async function addBlog(event) {
         description: description
 
     };
-
 
     try {
 
@@ -531,10 +450,8 @@ async function addBlog(event) {
                 }
             );
 
-
         const data =
             await response.json();
-
 
         if (
             response.status === 401
@@ -557,7 +474,6 @@ async function addBlog(event) {
             return;
         }
 
-
         if (
             !response.ok ||
             data.error
@@ -571,17 +487,14 @@ async function addBlog(event) {
             return;
         }
 
-
         alert(
             "Blog published successfully! 🎉"
         );
-
 
         const blogForm =
             document.getElementById(
                 "blogForm"
             );
-
 
         if (blogForm) {
 
@@ -589,15 +502,12 @@ async function addBlog(event) {
 
         }
 
-
         await loadBlogs();
-
 
         const blogsSection =
             document.getElementById(
                 "blogs"
             );
-
 
         if (blogsSection) {
 
@@ -607,14 +517,12 @@ async function addBlog(event) {
 
         }
 
-
     } catch (error) {
 
         console.error(
             "Error adding blog:",
             error
         );
-
 
         alert(
             "Unable to add blog. Please check backend server."
@@ -638,7 +546,6 @@ async function editBlog(blogId) {
             "travelToken"
         );
 
-
     if (!token) {
 
         alert(
@@ -648,28 +555,20 @@ async function editBlog(blogId) {
         return;
     }
 
-
     const blogCard =
         document.querySelector(
             `[data-blog-id="${blogId}"]`
         );
 
-
     try {
-
-        // =================================================
-        // GET BLOG
-        // =================================================
 
         const response =
             await fetch(
                 `${API_URL}/blogs/${blogId}`
             );
 
-
         const blog =
             await response.json();
-
 
         if (
             !response.ok ||
@@ -684,16 +583,10 @@ async function editBlog(blogId) {
             return;
         }
 
-
-        // =================================================
-        // CHECK CURRENT USER
-        // =================================================
-
         const userData =
             localStorage.getItem(
                 "travelUser"
             );
-
 
         if (!userData) {
 
@@ -704,14 +597,8 @@ async function editBlog(blogId) {
             return;
         }
 
-
         const user =
             JSON.parse(userData);
-
-
-        // =================================================
-        // OWNER CHECK
-        // =================================================
 
         if (
             blog.author !==
@@ -725,11 +612,6 @@ async function editBlog(blogId) {
             return;
         }
 
-
-        // =================================================
-        // SAVE BLOG POSITION
-        // =================================================
-
         if (blogCard) {
 
             blogCard.scrollIntoView({
@@ -739,16 +621,10 @@ async function editBlog(blogId) {
 
         }
 
-
-        // =================================================
-        // CREATE EDIT FORM
-        // =================================================
-
         let editSection =
             document.getElementById(
                 "editBlogSection"
             );
-
 
         if (editSection) {
 
@@ -756,40 +632,31 @@ async function editBlog(blogId) {
 
         }
 
-
         editSection =
             document.createElement(
                 "section"
             );
 
-
         editSection.id =
             "editBlogSection";
-
 
         editSection.style.maxWidth =
             "800px";
 
-
         editSection.style.margin =
             "30px auto";
-
 
         editSection.style.padding =
             "25px";
 
-
         editSection.style.background =
             "#ffffff";
-
 
         editSection.style.borderRadius =
             "15px";
 
-
         editSection.style.boxShadow =
             "0 4px 15px rgba(0,0,0,0.15)";
-
 
         editSection.innerHTML = `
 
@@ -803,7 +670,6 @@ async function editBlog(blogId) {
                 <h2>
                     ✏️ Edit Your Blog
                 </h2>
-
 
                 <button
                     onclick="closeEditBlog(${blogId})"
@@ -819,9 +685,7 @@ async function editBlog(blogId) {
 
             </div>
 
-
             <form id="editBlogForm">
-
 
                 <input
                     type="text"
@@ -836,7 +700,6 @@ async function editBlog(blogId) {
                     "
                 >
 
-
                 <input
                     type="url"
                     id="editBlogImage"
@@ -849,7 +712,6 @@ async function editBlog(blogId) {
                         margin-bottom:15px;
                     "
                 >
-
 
                 <select
                     id="editBlogCategory"
@@ -887,7 +749,6 @@ async function editBlog(blogId) {
 
                 </select>
 
-
                 <textarea
                     id="editBlogDescription"
                     placeholder="Description"
@@ -900,7 +761,6 @@ async function editBlog(blogId) {
                     "
                 >${escapeHTML(blog.description)}</textarea>
 
-
                 <button
                     type="submit"
                     style="
@@ -912,7 +772,6 @@ async function editBlog(blogId) {
                 >
                     💾 Save Changes
                 </button>
-
 
                 <button
                     type="button"
@@ -928,58 +787,38 @@ async function editBlog(blogId) {
                     Cancel
                 </button>
 
-
             </form>
 
         `;
 
-
-        // =================================================
-        // SET CATEGORY
-        // =================================================
-
         document.body.appendChild(
             editSection
         );
-
 
         const categorySelect =
             document.getElementById(
                 "editBlogCategory"
             );
 
-
         categorySelect.value =
             (blog.category || "")
                 .toLowerCase();
-
-
-        // =================================================
-        // SCROLL TO EDIT FORM
-        // =================================================
 
         editSection.scrollIntoView({
             behavior: "smooth",
             block: "center"
         });
 
-
-        // =================================================
-        // SUBMIT EDIT FORM
-        // =================================================
-
         const editForm =
             document.getElementById(
                 "editBlogForm"
             );
-
 
         editForm.addEventListener(
             "submit",
             async function(event) {
 
                 event.preventDefault();
-
 
                 const updatedData = {
 
@@ -1016,7 +855,6 @@ async function editBlog(blogId) {
 
                 };
 
-
                 if (
                     !updatedData.title ||
                     !updatedData.image ||
@@ -1030,7 +868,6 @@ async function editBlog(blogId) {
 
                     return;
                 }
-
 
                 try {
 
@@ -1059,10 +896,8 @@ async function editBlog(blogId) {
                             }
                         );
 
-
                     const updateData =
                         await updateResponse.json();
-
 
                     if (
                         updateResponse.status === 401
@@ -1085,7 +920,6 @@ async function editBlog(blogId) {
                         return;
                     }
 
-
                     if (
                         !updateResponse.ok ||
                         updateData.error
@@ -1099,31 +933,18 @@ async function editBlog(blogId) {
                         return;
                     }
 
-
                     alert(
                         "Blog updated successfully! 🎉"
                     );
 
-
-                    // REMOVE EDIT FORM
-
                     editSection.remove();
 
-
-                    // RELOAD BLOGS
-
                     await loadBlogs();
-
-
-                    // =================================================
-                    // RETURN TO SAME BLOG
-                    // =================================================
 
                     const updatedBlog =
                         document.querySelector(
                             `[data-blog-id="${blogId}"]`
                         );
-
 
                     if (updatedBlog) {
 
@@ -1134,14 +955,12 @@ async function editBlog(blogId) {
 
                     }
 
-
                 } catch (error) {
 
                     console.error(
                         "Edit error:",
                         error
                     );
-
 
                     alert(
                         "Unable to update blog. Please check backend server."
@@ -1152,14 +971,12 @@ async function editBlog(blogId) {
             }
         );
 
-
     } catch (error) {
 
         console.error(
             "Edit blog error:",
             error
         );
-
 
         alert(
             "Unable to edit blog."
@@ -1172,7 +989,6 @@ async function editBlog(blogId) {
 
 // =====================================================
 // CLOSE EDIT BLOG
-// RETURNS TO SAME BLOG
 // =====================================================
 
 function closeEditBlog(blogId) {
@@ -1182,15 +998,11 @@ function closeEditBlog(blogId) {
             "editBlogSection"
         );
 
-
     if (editSection) {
 
         editSection.remove();
 
     }
-
-
-    // Reload blogs
 
     loadBlogs().then(() => {
 
@@ -1198,7 +1010,6 @@ function closeEditBlog(blogId) {
             document.querySelector(
                 `[data-blog-id="${blogId}"]`
             );
-
 
         if (blogCard) {
 
@@ -1227,7 +1038,6 @@ async function deleteBlog(id) {
             "travelToken"
         );
 
-
     if (!token) {
 
         alert(
@@ -1237,12 +1047,10 @@ async function deleteBlog(id) {
         return;
     }
 
-
     const userData =
         localStorage.getItem(
             "travelUser"
         );
-
 
     if (!userData) {
 
@@ -1253,26 +1061,18 @@ async function deleteBlog(id) {
         return;
     }
 
-
     try {
 
         const user =
             JSON.parse(userData);
-
-
-        // =================================================
-        // GET BLOG FIRST
-        // =================================================
 
         const blogResponse =
             await fetch(
                 `${API_URL}/blogs/${id}`
             );
 
-
         const blog =
             await blogResponse.json();
-
 
         if (
             !blogResponse.ok ||
@@ -1287,11 +1087,6 @@ async function deleteBlog(id) {
             return;
         }
 
-
-        // =================================================
-        // OWNER CHECK
-        // =================================================
-
         if (
             blog.author !==
             user.name
@@ -1304,27 +1099,16 @@ async function deleteBlog(id) {
             return;
         }
 
-
-        // =================================================
-        // CONFIRM
-        // =================================================
-
         const confirmDelete =
             confirm(
                 "Are you sure you want to delete your blog?"
             );
-
 
         if (!confirmDelete) {
 
             return;
 
         }
-
-
-        // =================================================
-        // DELETE
-        // =================================================
 
         const response =
             await fetch(
@@ -1343,10 +1127,8 @@ async function deleteBlog(id) {
                 }
             );
 
-
         const data =
             await response.json();
-
 
         if (
             response.status === 401
@@ -1360,17 +1142,14 @@ async function deleteBlog(id) {
                 "travelUser"
             );
 
-
             alert(
                 "Login expired. Please login again."
             );
-
 
             checkUserStatus();
 
             return;
         }
-
 
         if (
             !response.ok ||
@@ -1385,14 +1164,11 @@ async function deleteBlog(id) {
             return;
         }
 
-
         alert(
             "Blog deleted successfully! 🗑️"
         );
 
-
         await loadBlogs();
-
 
     } catch (error) {
 
@@ -1400,7 +1176,6 @@ async function deleteBlog(id) {
             "Delete error:",
             error
         );
-
 
         alert(
             "Unable to delete blog."
@@ -1423,7 +1198,6 @@ async function likeBlog(button, blogId) {
             "travelToken"
         );
 
-
     if (!token) {
 
         alert(
@@ -1433,9 +1207,7 @@ async function likeBlog(button, blogId) {
         return;
     }
 
-
     button.disabled = true;
-
 
     try {
 
@@ -1456,10 +1228,8 @@ async function likeBlog(button, blogId) {
                 }
             );
 
-
         const data =
             await response.json();
-
 
         if (
             response.status === 401
@@ -1473,17 +1243,14 @@ async function likeBlog(button, blogId) {
                 "travelUser"
             );
 
-
             alert(
                 "Login expired. Please login again."
             );
-
 
             checkUserStatus();
 
             return;
         }
-
 
         if (
             !response.ok ||
@@ -1498,10 +1265,8 @@ async function likeBlog(button, blogId) {
             return;
         }
 
-
         const countSpan =
             button.querySelector("span");
-
 
         if (countSpan) {
 
@@ -1510,7 +1275,6 @@ async function likeBlog(button, blogId) {
 
         }
 
-
     } catch (error) {
 
         console.error(
@@ -1518,11 +1282,9 @@ async function likeBlog(button, blogId) {
             error
         );
 
-
         alert(
             "Unable to like blog."
         );
-
 
     } finally {
 
@@ -1546,10 +1308,8 @@ async function readMore(blogId) {
                 `${API_URL}/blogs/${blogId}`
             );
 
-
         const blog =
             await response.json();
-
 
         if (
             !response.ok ||
@@ -1564,12 +1324,10 @@ async function readMore(blogId) {
             return;
         }
 
-
         let detailsSection =
             document.getElementById(
                 "blogDetails"
             );
-
 
         if (!detailsSection) {
 
@@ -1578,41 +1336,32 @@ async function readMore(blogId) {
                     "section"
                 );
 
-
             detailsSection.id =
                 "blogDetails";
-
 
             detailsSection.style.padding =
                 "40px 20px";
 
-
             detailsSection.style.maxWidth =
                 "900px";
-
 
             detailsSection.style.margin =
                 "40px auto";
 
-
             detailsSection.style.background =
                 "#ffffff";
-
 
             detailsSection.style.borderRadius =
                 "15px";
 
-
             detailsSection.style.boxShadow =
                 "0 4px 15px rgba(0,0,0,0.15)";
-
 
             document.body.appendChild(
                 detailsSection
             );
 
         }
-
 
         detailsSection.innerHTML = `
 
@@ -1629,7 +1378,6 @@ async function readMore(blogId) {
 
             </div>
 
-
             <img
                 src="${escapeHTML(blog.image)}"
                 alt="${escapeHTML(blog.title)}"
@@ -1643,7 +1391,6 @@ async function readMore(blogId) {
                     this.src='https://images.unsplash.com/photo-1500534623283-312aade485b7'
                 "
             >
-
 
             <span style="
                 display:inline-block;
@@ -1660,7 +1407,6 @@ async function readMore(blogId) {
 
             </span>
 
-
             <h1 style="
                 margin-top:15px;
             ">
@@ -1670,7 +1416,6 @@ async function readMore(blogId) {
                 )}
 
             </h1>
-
 
             <p>
 
@@ -1683,7 +1428,6 @@ async function readMore(blogId) {
 
             </p>
 
-
             <p>
 
                 ❤️ <strong>Likes:</strong>
@@ -1692,9 +1436,7 @@ async function readMore(blogId) {
 
             </p>
 
-
             <hr>
-
 
             <p style="
                 line-height:1.8;
@@ -1711,11 +1453,9 @@ async function readMore(blogId) {
 
         `;
 
-
         detailsSection.scrollIntoView({
             behavior: "smooth"
         });
-
 
     } catch (error) {
 
@@ -1723,7 +1463,6 @@ async function readMore(blogId) {
             "Read More error:",
             error
         );
-
 
         alert(
             "Unable to load blog details."
@@ -1736,7 +1475,6 @@ async function readMore(blogId) {
 
 // =====================================================
 // CLOSE BLOG DETAILS
-// RETURN TO SAME BLOG
 // =====================================================
 
 function closeBlogDetails(blogId) {
@@ -1746,19 +1484,16 @@ function closeBlogDetails(blogId) {
             "blogDetails"
         );
 
-
     if (detailsSection) {
 
         detailsSection.remove();
 
     }
 
-
     const blogCard =
         document.querySelector(
             `[data-blog-id="${blogId}"]`
         );
-
 
     if (blogCard) {
 
@@ -1773,7 +1508,6 @@ function closeBlogDetails(blogId) {
             document.getElementById(
                 "blogs"
             );
-
 
         if (blogsSection) {
 
@@ -1799,25 +1533,21 @@ function searchBlogs() {
             "searchInput"
         );
 
-
     if (!searchInput) {
 
         return;
 
     }
 
-
     const searchText =
         searchInput.value
             .toLowerCase()
             .trim();
 
-
     const blogs =
         document.querySelectorAll(
             "#blog-container .blog"
         );
-
 
     blogs.forEach(blog => {
 
@@ -1827,7 +1557,6 @@ function searchBlogs() {
                 ?.innerText
                 .toLowerCase() || "";
 
-
         const description =
             blog
                 .querySelector(
@@ -1836,13 +1565,11 @@ function searchBlogs() {
                 ?.innerText
                 .toLowerCase() || "";
 
-
         const author =
             blog
                 .querySelector(".author")
                 ?.innerText
                 .toLowerCase() || "";
-
 
         if (
             title.includes(searchText) ||
@@ -1874,24 +1601,20 @@ function filterBlogs() {
             "categoryFilter"
         );
 
-
     if (!categoryFilter) {
 
         return;
 
     }
 
-
     const filter =
         categoryFilter.value
             .toLowerCase();
-
 
     const blogs =
         document.querySelectorAll(
             "#blog-container .blog"
         );
-
 
     blogs.forEach(blog => {
 
@@ -1901,7 +1624,6 @@ function filterBlogs() {
                     "data-category"
                 )
                 ?.toLowerCase() || "";
-
 
         if (
             filter === "all" ||
@@ -1929,7 +1651,6 @@ async function registerUser(event) {
 
     event.preventDefault();
 
-
     const name =
         document
             .getElementById(
@@ -1937,7 +1658,6 @@ async function registerUser(event) {
             )
             .value
             .trim();
-
 
     const email =
         document
@@ -1947,14 +1667,12 @@ async function registerUser(event) {
             .value
             .trim();
 
-
     const password =
         document
             .getElementById(
                 "registerPassword"
             )
             .value;
-
 
     if (
         !name ||
@@ -1968,7 +1686,6 @@ async function registerUser(event) {
 
         return;
     }
-
 
     try {
 
@@ -2003,10 +1720,8 @@ async function registerUser(event) {
                 }
             );
 
-
         const data =
             await response.json();
-
 
         if (
             !response.ok ||
@@ -2021,17 +1736,14 @@ async function registerUser(event) {
             return;
         }
 
-
         alert(
             "Registration successful! You can now login. 🎉"
         );
-
 
         const registerForm =
             document.getElementById(
                 "registerForm"
             );
-
 
         if (registerForm) {
 
@@ -2039,14 +1751,12 @@ async function registerUser(event) {
 
         }
 
-
     } catch (error) {
 
         console.error(
             "Registration error:",
             error
         );
-
 
         alert(
             "Registration failed. Please check backend server."
@@ -2065,7 +1775,6 @@ async function loginUser(event) {
 
     event.preventDefault();
 
-
     const email =
         document
             .getElementById(
@@ -2074,14 +1783,12 @@ async function loginUser(event) {
             .value
             .trim();
 
-
     const password =
         document
             .getElementById(
                 "loginPassword"
             )
             .value;
-
 
     if (
         !email ||
@@ -2094,7 +1801,6 @@ async function loginUser(event) {
 
         return;
     }
-
 
     try {
 
@@ -2126,10 +1832,8 @@ async function loginUser(event) {
                 }
             );
 
-
         const data =
             await response.json();
-
 
         if (
             !response.ok ||
@@ -2144,7 +1848,6 @@ async function loginUser(event) {
             return;
         }
 
-
         localStorage.setItem(
             "travelUser",
             JSON.stringify(
@@ -2152,23 +1855,19 @@ async function loginUser(event) {
             )
         );
 
-
         localStorage.setItem(
             "travelToken",
             data.token
         );
 
-
         alert(
             `Welcome ${data.user.name}! Login successful. 🎉`
         );
-
 
         const loginForm =
             document.getElementById(
                 "loginForm"
             );
-
 
         if (loginForm) {
 
@@ -2176,14 +1875,9 @@ async function loginUser(event) {
 
         }
 
-
         checkUserStatus();
 
-
-        // Reload blogs so owner buttons appear
-
         await loadBlogs();
-
 
     } catch (error) {
 
@@ -2191,7 +1885,6 @@ async function loginUser(event) {
             "Login error:",
             error
         );
-
 
         alert(
             "Login failed. Please check the backend server."
@@ -2213,25 +1906,21 @@ function checkUserStatus() {
             "userStatus"
         );
 
-
     if (!status) {
 
         return;
 
     }
 
-
     const userData =
         localStorage.getItem(
             "travelUser"
         );
 
-
     const token =
         localStorage.getItem(
             "travelToken"
         );
-
 
     if (
         !userData ||
@@ -2244,14 +1933,12 @@ function checkUserStatus() {
 
     }
 
-
     try {
 
         const user =
             JSON.parse(
                 userData
             );
-
 
         status.innerHTML = `
 
@@ -2270,7 +1957,6 @@ function checkUserStatus() {
 
                 </strong>
 
-
                 <button
                     onclick="logoutUser()"
                     style="
@@ -2285,7 +1971,6 @@ function checkUserStatus() {
             </div>
 
         `;
-
 
     } catch (error) {
 
@@ -2312,7 +1997,6 @@ async function logoutUser() {
         localStorage.getItem(
             "travelToken"
         );
-
 
     try {
 
@@ -2345,26 +2029,19 @@ async function logoutUser() {
 
     }
 
-
     localStorage.removeItem(
         "travelUser"
     );
-
 
     localStorage.removeItem(
         "travelToken"
     );
 
-
     alert(
         "Logged out successfully!"
     );
 
-
     checkUserStatus();
-
-
-    // Reload blogs so Edit/Delete disappear
 
     await loadBlogs();
 
@@ -2385,7 +2062,6 @@ function escapeHTML(value) {
         return "";
 
     }
-
 
     return String(value)
 

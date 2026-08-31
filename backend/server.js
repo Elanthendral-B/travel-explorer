@@ -1,3 +1,7 @@
+// =====================================================
+// TRAVEL EXPLORER - BACKEND SERVER
+// =====================================================
+
 const express = require("express");
 const mysql = require("mysql2");
 const cors = require("cors");
@@ -16,37 +20,36 @@ app.use(express.json());
 
 
 // =====================================================
-// MYSQL CONNECTION
+// MYSQL CONNECTION POOL
 // =====================================================
 
-const db = mysql.createConnection({
+const db = mysql.createPool({
     host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
+    port: process.env.DB_PORT || 3306,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+
     ssl: {
         rejectUnauthorized: false
-    }
+    },
+
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
-// =====================================================
-// LOGIN TOKENS
-// =====================================================
-
-const activeTokens = new Map();
-
 
 // =====================================================
-// MYSQL CONNECT
+// TEST DATABASE CONNECTION
 // =====================================================
 
-db.connect((err) => {
+db.getConnection((err, connection) => {
 
     if (err) {
 
-        console.log(
-            "MySQL connection failed:",
+        console.error(
+            "❌ MySQL connection failed:",
             err.message
         );
 
@@ -54,9 +57,21 @@ db.connect((err) => {
     }
 
     console.log(
-        "MySQL Connected Successfully!"
+        "✅ MySQL Connected Successfully!"
     );
 
+    connection.release();
+
+    initializeDatabase();
+
+});
+
+
+// =====================================================
+// INITIALIZE DATABASE TABLES
+// =====================================================
+
+function initializeDatabase() {
 
     // =================================================
     // USERS TABLE
@@ -79,28 +94,33 @@ db.connect((err) => {
 
             if (err) {
 
-                console.log(
-                    "Users table error:",
+                console.error(
+                    "❌ Users table error:",
                     err.message
                 );
 
-            } else {
-
-                console.log(
-                    "Users table ready!"
-                );
-
+                return;
             }
+
+            console.log(
+                "✅ Users table ready!"
+            );
+
+            createBlogsTable();
 
         }
     );
 
+}
 
-    // =================================================
-    // BLOGS TABLE
-    // =================================================
 
-    const createBlogsTable = `
+// =====================================================
+// CREATE BLOGS TABLE
+// =====================================================
+
+function createBlogsTable() {
+
+    const createBlogsTableSQL = `
         CREATE TABLE IF NOT EXISTS blogs (
             id INT AUTO_INCREMENT PRIMARY KEY,
             user_id INT NULL,
@@ -116,13 +136,13 @@ db.connect((err) => {
 
 
     db.query(
-        createBlogsTable,
+        createBlogsTableSQL,
         (err) => {
 
             if (err) {
 
-                console.log(
-                    "Blogs table error:",
+                console.error(
+                    "❌ Blogs table error:",
                     err.message
                 );
 
@@ -131,163 +151,185 @@ db.connect((err) => {
 
 
             console.log(
-                "Blogs table ready!"
+                "✅ Blogs table ready!"
             );
 
 
-            // =============================================
-            // CHECK USER_ID COLUMN
-            // =============================================
-
-            const checkUserIdColumn = `
-                SHOW COLUMNS FROM blogs
-                LIKE 'user_id'
-            `;
-
-
-            db.query(
-                checkUserIdColumn,
-                (err, result) => {
-
-                    if (err) {
-
-                        console.log(
-                            "User ID check error:",
-                            err.message
-                        );
-
-                        return;
-                    }
-
-
-                    // Add user_id if missing
-
-                    if (result.length === 0) {
-
-                        const addUserIdColumn = `
-                            ALTER TABLE blogs
-                            ADD COLUMN user_id INT NULL
-                            AFTER id
-                        `;
-
-
-                        db.query(
-                            addUserIdColumn,
-                            (err) => {
-
-                                if (err) {
-
-                                    console.log(
-                                        "User ID column error:",
-                                        err.message
-                                    );
-
-                                } else {
-
-                                    console.log(
-                                        "User ID column added successfully!"
-                                    );
-
-                                }
-
-                            }
-                        );
-
-                    } else {
-
-                        console.log(
-                            "User ID column already exists!"
-                        );
-
-                    }
-
-                }
-            );
-
-
-            // =============================================
-            // CHECK LIKES COLUMN
-            // =============================================
-
-            const checkLikesColumn = `
-                SHOW COLUMNS FROM blogs
-                LIKE 'likes'
-            `;
-
-
-            db.query(
-                checkLikesColumn,
-                (err, result) => {
-
-                    if (err) {
-
-                        console.log(
-                            "Likes column check error:",
-                            err.message
-                        );
-
-                        return;
-                    }
-
-
-                    if (result.length === 0) {
-
-                        const addLikesColumn = `
-                            ALTER TABLE blogs
-                            ADD COLUMN likes INT DEFAULT 0
-                        `;
-
-
-                        db.query(
-                            addLikesColumn,
-                            (err) => {
-
-                                if (err) {
-
-                                    console.log(
-                                        "Likes column error:",
-                                        err.message
-                                    );
-
-                                } else {
-
-                                    console.log(
-                                        "Likes column added successfully!"
-                                    );
-
-                                }
-
-                            }
-                        );
-
-                    } else {
-
-                        console.log(
-                            "Likes column already exists!"
-                        );
-
-                    }
-
-                }
-            );
+            checkUserIdColumn();
 
         }
     );
 
-});
+}
+
+
+// =====================================================
+// CHECK USER_ID COLUMN
+// =====================================================
+
+function checkUserIdColumn() {
+
+    const sql = `
+        SHOW COLUMNS FROM blogs
+        LIKE 'user_id'
+    `;
+
+
+    db.query(
+        sql,
+        (err, result) => {
+
+            if (err) {
+
+                console.error(
+                    "❌ User ID check error:",
+                    err.message
+                );
+
+                return;
+            }
+
+
+            if (result.length === 0) {
+
+                const addColumnSQL = `
+                    ALTER TABLE blogs
+                    ADD COLUMN user_id INT NULL
+                    AFTER id
+                `;
+
+
+                db.query(
+                    addColumnSQL,
+                    (err) => {
+
+                        if (err) {
+
+                            console.error(
+                                "❌ User ID column error:",
+                                err.message
+                            );
+
+                        } else {
+
+                            console.log(
+                                "✅ User ID column added successfully!"
+                            );
+
+                        }
+
+                    }
+                );
+
+            } else {
+
+                console.log(
+                    "✅ User ID column already exists!"
+                );
+
+            }
+
+
+            checkLikesColumn();
+
+        }
+    );
+
+}
+
+
+// =====================================================
+// CHECK LIKES COLUMN
+// =====================================================
+
+function checkLikesColumn() {
+
+    const sql = `
+        SHOW COLUMNS FROM blogs
+        LIKE 'likes'
+    `;
+
+
+    db.query(
+        sql,
+        (err, result) => {
+
+            if (err) {
+
+                console.error(
+                    "❌ Likes column check error:",
+                    err.message
+                );
+
+                return;
+            }
+
+
+            if (result.length === 0) {
+
+                const addColumnSQL = `
+                    ALTER TABLE blogs
+                    ADD COLUMN likes INT DEFAULT 0
+                `;
+
+
+                db.query(
+                    addColumnSQL,
+                    (err) => {
+
+                        if (err) {
+
+                            console.error(
+                                "❌ Likes column error:",
+                                err.message
+                            );
+
+                        } else {
+
+                            console.log(
+                                "✅ Likes column added successfully!"
+                            );
+
+                        }
+
+                    }
+                );
+
+            } else {
+
+                console.log(
+                    "✅ Likes column already exists!"
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+// =====================================================
+// LOGIN TOKENS
+// =====================================================
+
+const activeTokens = new Map();
 
 
 // =====================================================
 // HOME ROUTE
 // =====================================================
 
-app.get("/", (req, res) => {
+app.get(
+    "/",
+    (req, res) => {
 
-    res.send(
-        "Travel Blog Backend is Running!"
-    );
+        res.send(
+            "Travel Blog Backend is Running! 🚀"
+        );
 
-});
+    }
+);
 
 
 // =====================================================
@@ -299,8 +341,6 @@ function authenticateUser(req, res, next) {
     const authHeader =
         req.headers.authorization;
 
-
-    // No token
 
     if (!authHeader) {
 
@@ -314,16 +354,12 @@ function authenticateUser(req, res, next) {
     }
 
 
-    // Get token
-
     const token =
         authHeader.replace(
             "Bearer ",
             ""
         );
 
-
-    // Check token
 
     if (
         !token ||
@@ -339,8 +375,6 @@ function authenticateUser(req, res, next) {
 
     }
 
-
-    // Get logged-in user
 
     req.user =
         activeTokens.get(token);
@@ -373,8 +407,8 @@ app.get(
 
                 if (err) {
 
-                    console.log(
-                        "Database Error:",
+                    console.error(
+                        "❌ Get Blogs Error:",
                         err.message
                     );
 
@@ -427,8 +461,8 @@ app.get(
 
                 if (err) {
 
-                    console.log(
-                        "Database Error:",
+                    console.error(
+                        "❌ Get Blog Error:",
                         err.message
                     );
 
@@ -488,8 +522,6 @@ app.post(
         } = req.body;
 
 
-        // Validate
-
         if (
             !title ||
             !image ||
@@ -507,16 +539,12 @@ app.post(
         }
 
 
-        // Logged-in user
-
         const userId =
             req.user.id;
 
         const author =
             req.user.name;
 
-
-        // Insert blog with owner user_id
 
         const sql = `
             INSERT INTO blogs
@@ -547,8 +575,8 @@ app.post(
 
                 if (err) {
 
-                    console.log(
-                        "Insert Error:",
+                    console.error(
+                        "❌ Insert Blog Error:",
                         err.message
                     );
 
@@ -607,8 +635,6 @@ app.put(
         } = req.body;
 
 
-        // Validate
-
         if (
             !title ||
             !image ||
@@ -626,8 +652,6 @@ app.put(
         }
 
 
-        // Check owner
-
         const checkSql = `
             SELECT *
             FROM blogs
@@ -642,8 +666,8 @@ app.put(
 
                 if (err) {
 
-                    console.log(
-                        "Edit check error:",
+                    console.error(
+                        "❌ Edit Check Error:",
                         err.message
                     );
 
@@ -659,8 +683,6 @@ app.put(
 
                 }
 
-
-                // Blog not found
 
                 if (
                     results.length === 0
@@ -680,10 +702,9 @@ app.put(
                     results[0];
 
 
-                // User is not owner
-
                 if (
-                    blog.user_id !== userId
+                    Number(blog.user_id) !==
+                    Number(userId)
                 ) {
 
                     return res.status(403).json({
@@ -695,8 +716,6 @@ app.put(
 
                 }
 
-
-                // Update blog
 
                 const updateSql = `
                     UPDATE blogs
@@ -724,8 +743,8 @@ app.put(
 
                         if (err) {
 
-                            console.log(
-                                "Update Error:",
+                            console.error(
+                                "❌ Update Blog Error:",
                                 err.message
                             );
 
@@ -787,8 +806,8 @@ app.put(
 
                 if (err) {
 
-                    console.log(
-                        "Like Error:",
+                    console.error(
+                        "❌ Like Error:",
                         err.message
                     );
 
@@ -833,8 +852,8 @@ app.put(
 
                         if (err) {
 
-                            console.log(
-                                "Get Like Error:",
+                            console.error(
+                                "❌ Get Like Error:",
                                 err.message
                             );
 
@@ -885,8 +904,6 @@ app.delete(
             req.user.id;
 
 
-        // Check blog owner
-
         const checkSql = `
             SELECT *
             FROM blogs
@@ -901,8 +918,8 @@ app.delete(
 
                 if (err) {
 
-                    console.log(
-                        "Delete check error:",
+                    console.error(
+                        "❌ Delete Check Error:",
                         err.message
                     );
 
@@ -918,8 +935,6 @@ app.delete(
 
                 }
 
-
-                // Blog not found
 
                 if (
                     results.length === 0
@@ -939,10 +954,9 @@ app.delete(
                     results[0];
 
 
-                // User is not owner
-
                 if (
-                    blog.user_id !== userId
+                    Number(blog.user_id) !==
+                    Number(userId)
                 ) {
 
                     return res.status(403).json({
@@ -954,8 +968,6 @@ app.delete(
 
                 }
 
-
-                // Delete blog
 
                 const deleteSql = `
                     DELETE FROM blogs
@@ -974,8 +986,8 @@ app.delete(
 
                         if (err) {
 
-                            console.log(
-                                "Delete Error:",
+                            console.error(
+                                "❌ Delete Blog Error:",
                                 err.message
                             );
 
@@ -1025,7 +1037,6 @@ app.delete(
 
 // =====================================================
 // REGISTER USER
-// VALIDATION ADDED
 // =====================================================
 
 app.post(
@@ -1039,11 +1050,11 @@ app.post(
         } = req.body;
 
 
-        // =================================================
-        // BASIC VALIDATION
-        // =================================================
-
-        if (!name || !email || !password) {
+        if (
+            !name ||
+            !email ||
+            !password
+        ) {
 
             return res.status(400).json({
 
@@ -1055,11 +1066,9 @@ app.post(
         }
 
 
-        // =================================================
-        // NAME VALIDATION
-        // =================================================
-
-        if (name.length < 2) {
+        if (
+            name.length < 2
+        ) {
 
             return res.status(400).json({
 
@@ -1071,7 +1080,9 @@ app.post(
         }
 
 
-        if (name.length > 100) {
+        if (
+            name.length > 100
+        ) {
 
             return res.status(400).json({
 
@@ -1083,15 +1094,13 @@ app.post(
         }
 
 
-        // =================================================
-        // EMAIL VALIDATION
-        // =================================================
-
         const emailPattern =
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 
-        if (!emailPattern.test(email)) {
+        if (
+            !emailPattern.test(email)
+        ) {
 
             return res.status(400).json({
 
@@ -1103,11 +1112,9 @@ app.post(
         }
 
 
-        // =================================================
-        // PASSWORD VALIDATION
-        // =================================================
-
-        if (password.length < 6) {
+        if (
+            password.length < 6
+        ) {
 
             return res.status(400).json({
 
@@ -1119,7 +1126,9 @@ app.post(
         }
 
 
-        if (password.length > 100) {
+        if (
+            password.length > 100
+        ) {
 
             return res.status(400).json({
 
@@ -1130,10 +1139,6 @@ app.post(
 
         }
 
-
-        // =================================================
-        // CHECK EXISTING EMAIL
-        // =================================================
 
         const checkSql = `
             SELECT id
@@ -1149,8 +1154,8 @@ app.post(
 
                 if (err) {
 
-                    console.log(
-                        "Register check error:",
+                    console.error(
+                        "❌ Register Check Error:",
                         err.message
                     );
 
@@ -1164,11 +1169,9 @@ app.post(
                 }
 
 
-                // =================================================
-                // EMAIL ALREADY EXISTS
-                // =================================================
-
-                if (results.length > 0) {
+                if (
+                    results.length > 0
+                ) {
 
                     return res.status(409).json({
 
@@ -1179,10 +1182,6 @@ app.post(
 
                 }
 
-
-                // =================================================
-                // INSERT USER
-                // =================================================
 
                 const insertSql = `
                     INSERT INTO users
@@ -1206,8 +1205,8 @@ app.post(
 
                         if (err) {
 
-                            console.log(
-                                "Register Error:",
+                            console.error(
+                                "❌ Register Error:",
                                 err.message
                             );
 
@@ -1220,10 +1219,6 @@ app.post(
 
                         }
 
-
-                        // =================================================
-                        // SUCCESS
-                        // =================================================
 
                         res.status(201).json({
 
@@ -1247,7 +1242,6 @@ app.post(
 
 // =====================================================
 // LOGIN USER
-// VALIDATION ADDED
 // =====================================================
 
 app.post(
@@ -1260,11 +1254,10 @@ app.post(
         } = req.body;
 
 
-        // =================================================
-        // BASIC VALIDATION
-        // =================================================
-
-        if (!email || !password) {
+        if (
+            !email ||
+            !password
+        ) {
 
             return res.status(400).json({
 
@@ -1276,15 +1269,13 @@ app.post(
         }
 
 
-        // =================================================
-        // EMAIL VALIDATION
-        // =================================================
-
         const emailPattern =
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 
-        if (!emailPattern.test(email)) {
+        if (
+            !emailPattern.test(email)
+        ) {
 
             return res.status(400).json({
 
@@ -1296,11 +1287,9 @@ app.post(
         }
 
 
-        // =================================================
-        // PASSWORD VALIDATION
-        // =================================================
-
-        if (password.length < 6) {
+        if (
+            password.length < 6
+        ) {
 
             return res.status(400).json({
 
@@ -1311,10 +1300,6 @@ app.post(
 
         }
 
-
-        // =================================================
-        // CHECK USER
-        // =================================================
 
         const sql = `
             SELECT
@@ -1337,8 +1322,8 @@ app.post(
 
                 if (err) {
 
-                    console.log(
-                        "Login Error:",
+                    console.error(
+                        "❌ Login Error:",
                         err.message
                     );
 
@@ -1352,11 +1337,9 @@ app.post(
                 }
 
 
-                // =================================================
-                // INVALID LOGIN
-                // =================================================
-
-                if (results.length === 0) {
+                if (
+                    results.length === 0
+                ) {
 
                     return res.status(401).json({
 
@@ -1368,17 +1351,9 @@ app.post(
                 }
 
 
-                // =================================================
-                // LOGGED-IN USER
-                // =================================================
-
                 const user =
                     results[0];
 
-
-                // =================================================
-                // CREATE LOGIN TOKEN
-                // =================================================
 
                 const token =
                     crypto
@@ -1386,19 +1361,11 @@ app.post(
                         .toString("hex");
 
 
-                // =================================================
-                // SAVE TOKEN
-                // =================================================
-
                 activeTokens.set(
                     token,
                     user
                 );
 
-
-                // =================================================
-                // LOGIN SUCCESS
-                // =================================================
 
                 res.json({
 
@@ -1418,6 +1385,7 @@ app.post(
 
     }
 );
+
 
 // =====================================================
 // LOGOUT
@@ -1457,22 +1425,30 @@ app.post(
     }
 );
 
+
 // =====================================================
 // GLOBAL ERROR HANDLER
 // =====================================================
 
-app.use((err, req, res, next) => {
+app.use(
+    (err, req, res, next) => {
 
-    console.error("Server Error:", err);
+        console.error(
+            "❌ Server Error:",
+            err
+        );
 
-    res.status(500).json({
 
-        error:
-            "Something went wrong on the server."
+        res.status(500).json({
 
-    });
+            error:
+                "Something went wrong on the server."
 
-});
+        });
+
+    }
+);
+
 
 // =====================================================
 // START SERVER
@@ -1484,7 +1460,7 @@ app.listen(
     () => {
 
         console.log(
-            `Server running on port ${PORT}`
+            `🚀 Server running on port ${PORT}`
         );
 
     }
